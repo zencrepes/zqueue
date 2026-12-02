@@ -14,7 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Resolve the version
-        run: echo "RELEASE_VERSION=${{ github.event.inputs.tag || github.event.release.tag_name }}" >> "$GITHUB_ENV"
+        # The release tag is the single source of truth for the version: it is
+        # baked into the image (ENV APP_VERSION, package.json) and logged at
+        # startup. Refuse anything that is not a plain X.Y.Z, such as a typo
+        # or a v-prefixed tag, so a bad version never reaches an image.
+        run: |
+          VERSION="${{ github.event.inputs.tag || github.event.release.tag_name }}"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Refusing to publish: '$VERSION' is not a plain semver version (X.Y.Z)" >&2
+            exit 1
+          fi
+          echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
       # QEMU emulates arm64 on the amd64 runner, for the multi-platform build
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
@@ -30,5 +40,5 @@ jobs:
           tags: |
             zencrepes/zqueue:latest
             zencrepes/zqueue:${{ env.RELEASE_VERSION }}
-          labels: APP_VERSION=${{ env.RELEASE_VERSION }}
+          labels: org.opencontainers.image.version=${{ env.RELEASE_VERSION }}
           build-args: APP_VERSION_ARG=${{ env.RELEASE_VERSION }}
