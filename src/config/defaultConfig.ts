@@ -19,6 +19,7 @@ export const defaultConfig: ZqueueConfig = {
       testingCases: 't_cases_',
       testingPerfs: 't_perfs_',
       runnerUsage: 'runner_usage_',
+      awsInterruptions: 'aws_interruptions_',
     },
   },
   redis: {
@@ -40,6 +41,13 @@ export const defaultConfig: ZqueueConfig = {
   // Empty on purpose: verifyWebhookSignature rejects every report while the
   // secret is empty, so an upgraded deployment accepts nothing until one is set.
   runners: {
+    webhook: {
+      secret: '',
+    },
+  },
+  // Empty on purpose too, for the same reason: verifyApiKey rejects every
+  // event while the secret is empty.
+  aws: {
     webhook: {
       secret: '',
     },
