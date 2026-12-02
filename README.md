@@ -18,7 +18,7 @@ Zqueue is a [Nest.js](http://nestjs.com/) app that exposes five webhook endpoint
 - **POST /testing/webhook**: records a testing state event into the states, runs and cases indices.
 - **POST /perfs/webhook**: records a performance report into the perfs index.
 - **POST /runners/webhook**: records the usage summary of one CI job (CPU, memory and disk used, against the capacity of the runner) into the runner usage index, one document per job. A report that does not match the schema is answered with `400`. [docs/runner-usage.md](docs/runner-usage.md) states the schema and how to join a report to the `workflow_job` event of the same job.
-- **POST /aws/webhook**: records the EC2 reclaim events of AWS (spot interruption warnings and rebalance recommendations), delivered by an EventBridge API destination, into the AWS interruptions index. [docs/aws-interruptions.md](docs/aws-interruptions.md) states the schema and the EventBridge chain.
+- **POST /aws/webhook**: records the EC2 reclaim events of AWS (spot interruption warnings and rebalance recommendations), delivered by an EventBridge API destination, into the AWS interruptions index. [docs.zencrepes.io](https://docs.zencrepes.io/) states the schema and the EventBridge chain.
 
 Signatures use `x-hub-signature-256` (sha256, preferred) or `x-hub-signature` (sha1), computed over the raw request body. An invalid or missing signature is answered with `401`. The `/aws/webhook` endpoint is the exception: EventBridge cannot sign a body, so it sends the secret as is in the `x-api-key` header.
 

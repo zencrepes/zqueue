@@ -1,6 +1,6 @@
 // The payload sent to /aws/webhook: one EventBridge event, posted by an
 // EventBridge API destination when AWS reclaims, or warns that it may reclaim,
-// an EC2 instance. The contract is described in docs/aws-interruptions.md.
+// an EC2 instance. The contract is described on docs.zencrepes.io.
 // A type alias, not an interface: the stored body must be assignable to the
 // Record<string, unknown> of BulkDocument, which an interface is not.
 export type AwsEventPayload = {

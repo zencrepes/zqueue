@@ -21,7 +21,7 @@ const TESTING_SECRET = 'e2e-testing-secret';
 
 // Made-up secrets for this test only.
 const AWS_SECRET = 'e2e-aws-api-key';
-const RUNNERS_SECRET ='e2e-runners-test-secret';
+const RUNNERS_SECRET = 'e2e-runners-test-secret';
 
 const sign256 = (body: string, secret: string) =>
   'sha256=' + createHmac('sha256', secret).update(body).digest('hex');

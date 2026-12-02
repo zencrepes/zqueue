@@ -90,7 +90,7 @@ const build = (input: Obj): AwsEventPayload => {
   };
 };
 
-// Checks an EventBridge event against the schema of docs/aws-interruptions.md
+// Checks an EventBridge event against the schema of docs.zencrepes.io
 // and returns the first problem found, so the sender can fix it. It never
 // throws.
 export const validateAwsEvent = (input: unknown): AwsEventValidation => {
