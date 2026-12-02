@@ -123,7 +123,7 @@ curl -k -u "$ADMIN" -X PUT https://localhost:9200/_plugins/_security/api/roles/z
   -H 'content-type: application/json' -d '{
   "cluster_permissions": ["cluster:monitor/health", "indices:data/write/bulk"],
   "index_permissions": [{
-    "index_patterns": ["gh_events_*", "t_states_*", "t_runs_*", "t_cases_*", "t_perfs_*", "runner_usage_*"],
+    "index_patterns": ["gh_events_*", "t_states_*", "t_runs_*", "t_cases_*", "t_perfs_*", "runner_usage_*", "zqueue_errors*"],
     "allowed_actions": ["create_index", "write", "indices:admin/exists", "indices:admin/get"]
   }]
 }'

@@ -51,6 +51,11 @@ export interface ConfigAws {
   };
 }
 
+export interface ConfigErrorReporting {
+  enabled: boolean;
+  index: string;
+}
+
 export interface ZqueueConfig {
   elasticsearch: ConfigSearch;
   redis: ConfigRedis;
@@ -58,4 +63,5 @@ export interface ZqueueConfig {
   testing: ConfigTesting;
   runners: ConfigRunners;
   aws: ConfigAws;
+  errorReporting: ConfigErrorReporting;
 }

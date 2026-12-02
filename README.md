@@ -63,6 +63,11 @@ aws:
     # Empty by default: an empty secret rejects every AWS event,
     # so set one before EventBridge starts posting
     secret: ''
+errorReporting:
+  # true also records every error zqueue logs into the index below, to
+  # monitor them over time; docs.zencrepes.io states the details
+  enabled: false
+  index: zqueue_errors
 ```
 
 Supported engines:
