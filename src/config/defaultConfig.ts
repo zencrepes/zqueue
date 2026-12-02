@@ -44,4 +44,10 @@ export const defaultConfig: ZqueueConfig = {
       secret: '',
     },
   },
+  // Off by default: when enabled, every Logger.error of this process is also
+  // recorded into the index below, to monitor the errors over time.
+  errorReporting: {
+    enabled: false,
+    index: 'zqueue_errors',
+  },
 };

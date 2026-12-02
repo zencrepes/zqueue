@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { ConfigModule } from './config/config.module.js';
 import { ConfigService } from './config/config.service.js';
+import { ErrorsModule } from './errors/errors.module.js';
 import { GithubModule } from './github/github.module.js';
 import { PerfsModule } from './perfs/perfs.module.js';
 import { RunnersModule } from './runners/runners.module.js';
@@ -33,6 +34,7 @@ import { TestingModule } from './testing/testing.module.js';
     }),
     ConfigModule,
     SearchClientModule,
+    ErrorsModule,
     GithubModule,
     TestingModule,
     PerfsModule,

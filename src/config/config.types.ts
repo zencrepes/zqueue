@@ -44,10 +44,16 @@ export interface ConfigRunners {
   };
 }
 
+export interface ConfigErrorReporting {
+  enabled: boolean;
+  index: string;
+}
+
 export interface ZqueueConfig {
   elasticsearch: ConfigSearch;
   redis: ConfigRedis;
   github: ConfigGithub;
   testing: ConfigTesting;
   runners: ConfigRunners;
+  errorReporting: ConfigErrorReporting;
 }

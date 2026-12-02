@@ -57,6 +57,11 @@ runners:
     # Empty by default: an empty secret rejects every runner usage report,
     # so set one before the runners start posting
     secret: ''
+errorReporting:
+  # true also records every error zqueue logs into the index below, to
+  # monitor them over time; docs.zencrepes.io states the details
+  enabled: false
+  index: zqueue_errors
 ```
 
 Supported engines:
