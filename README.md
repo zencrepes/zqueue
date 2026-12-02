@@ -59,7 +59,7 @@ runners:
     secret: ''
 errorReporting:
   # true also records every error zqueue logs into the index below, to
-  # monitor them over time; docs/error-reporting.md states the details
+  # monitor them over time; docs.zencrepes.io states the details
   enabled: false
   index: zqueue_errors
 ```
