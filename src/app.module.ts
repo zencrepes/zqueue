@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 
 import { AppController } from './app.controller.js';
+import { AwsModule } from './aws/aws.module.js';
 import { ConfigModule } from './config/config.module.js';
 import { ConfigService } from './config/config.service.js';
 import { ErrorsModule } from './errors/errors.module.js';
@@ -39,6 +40,7 @@ import { TestingModule } from './testing/testing.module.js';
     TestingModule,
     PerfsModule,
     RunnersModule,
+    AwsModule,
   ],
   controllers: [AppController],
 })

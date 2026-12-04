@@ -7,17 +7,20 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
 import { AppController } from '../src/app.controller.js';
+import { AwsController } from '../src/aws/aws.controller.js';
 import { ConfigService } from '../src/config/config.service.js';
 import { GithubController } from '../src/github/github.controller.js';
 import { PerfsController } from '../src/perfs/perfs.controller.js';
 import { RunnersController } from '../src/runners/runners.controller.js';
 import { TestingController } from '../src/testing/testing.controller.js';
+import { validAwsEvent } from './fixtures/awsEvent.js';
 import { validRunnerUsage } from './fixtures/runnerUsage.js';
 
 const GITHUB_SECRET = 'e2e-github-secret';
 const TESTING_SECRET = 'e2e-testing-secret';
 
-// A made-up secret for this test only.
+// Made-up secrets for this test only.
+const AWS_SECRET = 'e2e-aws-api-key';
 const RUNNERS_SECRET = 'e2e-runners-test-secret';
 
 const sign256 = (body: string, secret: string) =>
@@ -29,6 +32,7 @@ describe('Webhooks (e2e)', () => {
   const testingQueue = { add: vi.fn() };
   const perfsQueue = { add: vi.fn() };
   const runnersQueue = { add: vi.fn() };
+  const awsQueue = { add: vi.fn() };
 
   beforeAll(async () => {
     vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
@@ -41,6 +45,7 @@ describe('Webhooks (e2e)', () => {
         TestingController,
         PerfsController,
         RunnersController,
+        AwsController,
       ],
       providers: [
         {
@@ -58,6 +63,7 @@ describe('Webhooks (e2e)', () => {
               },
               testing: { webhook: { secret: TESTING_SECRET } },
               runners: { webhook: { secret: RUNNERS_SECRET } },
+              aws: { webhook: { secret: AWS_SECRET } },
             }),
           },
         },
@@ -65,6 +71,7 @@ describe('Webhooks (e2e)', () => {
         { provide: getQueueToken('testing'), useValue: testingQueue },
         { provide: getQueueToken('perfs'), useValue: perfsQueue },
         { provide: getQueueToken('runners'), useValue: runnersQueue },
+        { provide: getQueueToken('aws'), useValue: awsQueue },
       ],
     }).compile();
 
@@ -199,6 +206,38 @@ describe('Webhooks (e2e)', () => {
       .send(body)
       .expect(401);
     expect(runnersQueue.add).not.toHaveBeenCalled();
+  });
+
+  it('POST /aws/webhook records an event sent with the api key', async () => {
+    await request(app.getHttpServer())
+      .post('/aws/webhook')
+      .set('content-type', 'application/json')
+      .set('x-api-key', AWS_SECRET)
+      .send(JSON.stringify(validAwsEvent))
+      .expect(202);
+    expect(awsQueue.add).toHaveBeenCalledTimes(1);
+    expect(awsQueue.add).toHaveBeenCalledWith('store', validAwsEvent);
+  });
+
+  it('POST /aws/webhook rejects a wrong api key with 401', async () => {
+    await request(app.getHttpServer())
+      .post('/aws/webhook')
+      .set('content-type', 'application/json')
+      .set('x-api-key', 'wrong-key')
+      .send(JSON.stringify(validAwsEvent))
+      .expect(401);
+    expect(awsQueue.add).not.toHaveBeenCalled();
+  });
+
+  it('POST /aws/webhook rejects an authenticated event that breaks the schema with 400', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/aws/webhook')
+      .set('content-type', 'application/json')
+      .set('x-api-key', AWS_SECRET)
+      .send(JSON.stringify({ ...validAwsEvent, source: 'aws.health' }))
+      .expect(400);
+    expect(JSON.stringify(response.body)).toContain('source');
+    expect(awsQueue.add).not.toHaveBeenCalled();
   });
 
   it('POST /runners/webhook rejects a signed report with a value out of range with 400', async () => {

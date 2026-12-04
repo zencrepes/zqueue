@@ -14,6 +14,7 @@ export interface ConfigSearch {
     testingCases: string;
     testingPerfs: string;
     runnerUsage: string;
+    awsInterruptions: string;
   };
 }
 
@@ -44,6 +45,12 @@ export interface ConfigRunners {
   };
 }
 
+export interface ConfigAws {
+  webhook: {
+    secret: string;
+  };
+}
+
 export interface ConfigErrorReporting {
   enabled: boolean;
   index: string;
@@ -55,5 +62,6 @@ export interface ZqueueConfig {
   github: ConfigGithub;
   testing: ConfigTesting;
   runners: ConfigRunners;
+  aws: ConfigAws;
   errorReporting: ConfigErrorReporting;
 }
