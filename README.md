@@ -26,6 +26,8 @@ Signatures use `x-hub-signature-256` (sha256, preferred) or `x-hub-signature` (s
 
 Zqueue reads `~/.config/zencrepes/config.yml` (change the location with the `CONFIG_PATH` environment variable). Zqueue only reads the sections below and fills any missing key with its default. On the first start, when the file does not exist, zqueue creates it with the defaults, reports it, and stops: edit the file, then start zqueue again. Coming from zqueue 1.x, where the file was shared with zindexer, copy `~/.config/zindexer/config.yml` to the new location (or point `CONFIG_PATH` at the old one).
 
+When the file drifts from what the running version reads — a key the file does not state, or a key zqueue stopped reading — zqueue logs a warning at startup that lists the keys (never the values) and writes a corrected file, `config.updated.yml`, next to the configuration: review it, fill the placeholder of any missing secret, and replace `config.yml` with it. Zqueue still starts, with the defaults filling the missing keys. A top-level section zqueue does not read is left alone, because the file may carry the configuration of other tools.
+
 ```yaml
 elasticsearch:
   # opensearch (the default) or elasticsearch
