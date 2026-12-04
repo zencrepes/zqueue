@@ -3,6 +3,8 @@ import path from 'node:path';
 import { Injectable, Logger } from '@nestjs/common';
 
 import type { ZqueueConfig } from './config.types.js';
+import { checkConfigDrift } from './configDrift.js';
+import type { ConfigDriftReport } from './configDrift.js';
 import { initConfigFile } from './initConfigFile.js';
 import { loadUserConfig } from './loadUserConfig.js';
 import { resolveConfigDir } from './resolveConfigDir.js';
@@ -41,7 +43,57 @@ export class ConfigService {
     this.logger.log(
       'Configuration loaded from: ' + path.join(configDir, 'config.yml'),
     );
+    this.reportConfigDrift(configDir);
     this.logger.log('Started zqueue version: ' + this.envConfig.APP_VERSION);
+  }
+
+  // A drifted configuration file is a warning, never a stop: zqueue runs,
+  // with the defaults filling the missing keys. The warning names keys only,
+  // never values.
+  private reportConfigDrift(configDir: string): void {
+    let report: ConfigDriftReport | null;
+    try {
+      report = checkConfigDrift(configDir);
+    } catch (error) {
+      this.logger.warn(
+        'Could not check the configuration file for drift: ' +
+          (error instanceof Error ? error.message : String(error)),
+      );
+      return;
+    }
+    if (report === null) {
+      return;
+    }
+    const lines = ['Your current configuration is out of date.'];
+    if (report.obsolete.length > 0) {
+      lines.push('The following entries are not needed anymore:');
+      for (const key of report.obsolete) {
+        lines.push(`  - ${key}`);
+      }
+    }
+    if (report.missing.length > 0) {
+      lines.push(
+        'The following entries are missing (zqueue runs with their defaults):',
+      );
+      for (const key of report.missing) {
+        lines.push(`  - ${key}`);
+      }
+    }
+    if (report.correctedFile === null) {
+      lines.push(
+        'A corrected configuration file could not be written next to config.yml.',
+      );
+    } else {
+      lines.push(
+        'A corrected configuration file has been created here: ' +
+          report.correctedFile,
+      );
+      lines.push(
+        'Review/update it (a missing secret holds its placeholder) and ' +
+          'replace your existing configuration file.',
+      );
+    }
+    this.logger.warn(lines.join('\n'));
   }
 
   get(key: string): string {

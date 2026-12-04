@@ -3,16 +3,22 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { Logger } from '@nestjs/common';
+import { dump } from 'js-yaml';
 
 import { ConfigService } from './config.service.js';
+import { defaultConfig } from './defaultConfig.js';
 
 describe('ConfigService', () => {
   let configDir: string;
+  let warnSpy: ReturnType<typeof vi.spyOn>;
   const originalConfigPath = process.env.CONFIG_PATH;
 
   beforeAll(() => {
     vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    warnSpy = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
   });
 
   beforeEach(() => {
@@ -52,6 +58,38 @@ describe('ConfigService', () => {
     expect(service.get('APP_VERSION')).toBe(
       process.env.APP_VERSION ?? 'develop',
     );
+  });
+
+  it('warns about a drifted file with keys only, and writes the corrected one', () => {
+    fs.writeFileSync(
+      path.join(configDir, 'config.yml'),
+      [
+        'github:',
+        '  webhook:',
+        '    secret: made-up-secret',
+        '    legacyKey: true',
+      ].join('\n'),
+    );
+    warnSpy.mockClear();
+    new ConfigService();
+    const warning = warnSpy.mock.calls
+      .map((call) => String(call[0]))
+      .join('\n');
+    expect(warning).toContain('out of date');
+    expect(warning).toContain('github.webhook.legacyKey');
+    expect(warning).toContain('aws.webhook.secret');
+    expect(warning).not.toContain('made-up-secret');
+    expect(warning).toContain(path.join(configDir, 'config.updated.yml'));
+    expect(fs.existsSync(path.join(configDir, 'config.updated.yml'))).toBe(
+      true,
+    );
+  });
+
+  it('does not warn when the file states every key', () => {
+    fs.writeFileSync(path.join(configDir, 'config.yml'), dump(defaultConfig));
+    warnSpy.mockClear();
+    new ConfigService();
+    expect(warnSpy).not.toHaveBeenCalled();
   });
 
   it('allows replacing the user config (test support)', () => {
