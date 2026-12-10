@@ -41,6 +41,25 @@ describe('buildEventDocument', () => {
     });
   });
 
+  it('records the payload with bare field_value changes normalized', () => {
+    const payload = {
+      action: 'edited',
+      changes: { field_value: { field_type: 'text', from: null, to: 'done' } },
+    };
+    const document = buildEventDocument(
+      'projects_v2_item',
+      payload,
+      {},
+      receivedAt,
+    );
+    expect(document.body.payload).toEqual({
+      action: 'edited',
+      changes: {
+        field_value: { field_type: 'text', from: null, to: { value: 'done' } },
+      },
+    });
+  });
+
   it('generates an id when GitHub sends no delivery header', () => {
     const document = buildEventDocument('ping', {}, {}, receivedAt);
     expect(document.id).toMatch(

@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 
 import type { BulkDocument } from '../search/searchClient.types.js';
+import { normalizeFieldValueChanges } from './normalizeFieldValueChanges.js';
 
 const nestedString = (
   payload: Record<string, unknown>,
@@ -15,9 +16,10 @@ const nestedString = (
   return typeof value === 'string' ? value : null;
 };
 
-// The recorded document: the full payload as received, plus a metadata
-// envelope for downstream filtering. The GitHub delivery GUID is used as the
-// document id, which makes redeliveries idempotent.
+// The recorded document: the full payload (its field_value changes
+// normalized for the index mapping), plus a metadata envelope for downstream
+// filtering. The GitHub delivery GUID is used as the document id, which makes
+// redeliveries idempotent.
 export const buildEventDocument = (
   event: string,
   payload: Record<string, unknown>,
@@ -41,7 +43,7 @@ export const buildEventDocument = (
         targetType: headers['x-github-hook-installation-target-type'] ?? null,
         targetId: headers['x-github-hook-installation-target-id'] ?? null,
       },
-      payload,
+      payload: normalizeFieldValueChanges(payload),
     },
   };
 };
